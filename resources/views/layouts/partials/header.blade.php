@@ -12,55 +12,58 @@
     <ul class="d-flex align-items-center">
 
       @auth
-        @if(auth()->user()->is_jarkom == 1)
+        @php $unreadNotifications = auth()->user()->unreadNotifications; @endphp
           <!-- ======= Notifications Dropdown ======= -->
           <li class="nav-item dropdown">
-            <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-              <i class="bi bi-bell text-white"></i>
-              @if(auth()->user()->unreadNotifications->count() > 0)
-                <span class="badge bg-danger badge-number" style="font-size: 0.65rem; padding: 3px 5px;">{{ auth()->user()->unreadNotifications->count() }}</span>
+            <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown" aria-label="Notifikasi">
+              <i class="bi bi-bell"></i>
+              @if($unreadNotifications->count() > 0)
+                <span class="badge bg-danger badge-number" style="font-size: 0.65rem; padding: 3px 5px;">{{ $unreadNotifications->count() }}</span>
               @endif
             </a><!-- End Notification Icon -->
 
-            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications border-0 shadow-lg">
-              <li class="dropdown-header py-3 bg-light text-dark">
-                <span class="fw-bold">Notifikasi Laporan Baru</span>
-                @if(auth()->user()->unreadNotifications->count() > 0)
-                  <a href="{{ route('admin.notifications.index') }}"><span class="badge rounded-pill bg-primary p-2 ms-2">Lihat Semua</span></a>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications nf-menu border-0 shadow-lg">
+              <li class="nf-head">
+                <span>Notifikasi</span>
+                @if($unreadNotifications->count() > 0)
+                  <span class="nf-count">{{ $unreadNotifications->count() }} baru</span>
                 @endif
               </li>
-              <li>
-                <hr class="dropdown-divider my-0">
+
+              <li class="nf-list">
+                @forelse($unreadNotifications->take(5) as $notification)
+                  @php
+                    $data = $notification->data;
+                    $kind = $data['kind'] ?? 'device';
+                    // [ikon, warna latar, warna ikon] per jenis notifikasi
+                    [$icon, $bg, $fg] = match ($kind) {
+                      'room_booking' => ['bi-door-open', '#fff1f7', 'var(--color-primary)'],
+                      'sienta' => ['bi-box-seam', '#eef4ff', '#5b8fd9'],
+                      'sigap' => ['bi-tools', '#fff7e0', '#c99400'],
+                      default => ['bi-pc-display', '#fdecee', '#dc3545'],
+                    };
+                    $title = $data['title'] ?? 'Laporan '.ucfirst($data['issue_type'] ?? 'Kerusakan');
+                    $message = $data['message'] ?? $data['description'] ?? '';
+                    $url = $data['url'] ?? route('notifications.index');
+                  @endphp
+                  <a href="{{ $url }}" class="nf-item">
+                    <span class="nf-icon" style="background: {{ $bg }}; color: {{ $fg }}"><i class="bi {{ $icon }}"></i></span>
+                    <span class="nf-body">
+                      <span class="nf-title">{{ $title }}</span>
+                      @if($message)<span class="nf-text">{{ $message }}</span>@endif
+                      <span class="nf-time"><i class="bi bi-clock"></i>{{ $notification->created_at->diffForHumans() }}</span>
+                    </span>
+                  </a>
+                @empty
+                  <div class="nf-empty"><i class="bi bi-bell-slash"></i>Tidak ada notifikasi baru</div>
+                @endforelse
               </li>
 
-              @forelse(auth()->user()->unreadNotifications->take(4) as $notification)
-                <li class="notification-item py-3 px-4 hover-bg-light transition">
-                  <div class="d-flex align-items-start">
-                    <i class="bi bi-exclamation-circle text-warning fs-5 me-3"></i>
-                    <div>
-                      <h4 class="fs-6 fw-bold mb-1 text-dark">Laporan {{ ucfirst($notification->data['issue_type'] ?? 'Kerusakan') }}</h4>
-                      <p class="text-muted mb-1 small">{{ Str::limit($notification->data['description'] ?? '', 45) }}</p>
-                      <p class="text-secondary mb-0" style="font-size: 0.75rem;">
-                        <i class="bi bi-clock me-1"></i>{{ \Carbon\Carbon::parse($notification->data['reported_at'] ?? now())->diffForHumans() }}
-                      </p>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <hr class="dropdown-divider my-0">
-                </li>
-              @empty
-                <li class="notification-item justify-content-center py-4">
-                  <p class="text-muted text-center mb-0">Tidak ada notifikasi baru</p>
-                </li>
-              @endforelse
-
-              <li class="dropdown-footer py-2 text-center">
-                <a href="{{ route('admin.notifications.index') }}" class="small text-primary fw-bold">Tampilkan semua notifikasi</a>
+              <li class="nf-foot">
+                <a href="{{ route('notifications.index') }}">Lihat semua notifikasi <i class="bi bi-arrow-right"></i></a>
               </li>
             </ul><!-- End Notification Dropdown Items -->
           </li><!-- End Notification Nav -->
-        @endif
 
         <li class="nav-item dropdown pe-3">
           <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
