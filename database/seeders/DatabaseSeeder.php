@@ -43,6 +43,9 @@ class DatabaseSeeder extends Seeder
         // 3a. Ruang rapat Ruang Jambi (profil di atas tabel rooms) + fasilitas
         $this->call(MeetingRoomSeeder::class);
 
+        // 3c. Katalog persediaan SIENTA
+        $this->call(SientaSeeder::class);
+
         // 3b. Seed Zoom Rooms
         $zoomRooms = json_decode(file_get_contents(database_path('seeders/json/zoom_room.json')), true);
         foreach ($zoomRooms as $zoomRoom) {

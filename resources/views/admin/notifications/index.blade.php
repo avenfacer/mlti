@@ -26,14 +26,14 @@
           
           <div class="list-group list-group-flush">
             @forelse($notifications as $notif)
-              @if(($notif->data['kind'] ?? null) === 'room_booking')
+              @if(in_array($notif->data['kind'] ?? null, ['room_booking', 'sienta'], true))
               <div class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-start">
                   <div class="p-2 rounded-circle me-3" style="background:#fff1f7;color:var(--color-primary)">
-                    <i class="bi bi-door-open-fill fs-4"></i>
+                    <i class="bi {{ ($notif->data['kind'] ?? null) === 'sienta' ? 'bi-box-seam' : 'bi-door-open-fill' }} fs-4"></i>
                   </div>
                   <div>
-                    <h6 class="mb-1 text-dark fw-bold">{{ $notif->data['title'] }} <small class="text-muted fw-normal font-monospace">{{ $notif->data['booking_code'] ?? '' }}</small></h6>
+                    <h6 class="mb-1 text-dark fw-bold">{{ $notif->data['title'] }} <small class="text-muted fw-normal font-monospace">{{ $notif->data['booking_code'] ?? $notif->data['code'] ?? '' }}</small></h6>
                     <p class="mb-1 text-muted small">{{ $notif->data['message'] ?? '' }}</p>
                     <span class="text-muted small" style="font-size: 0.75rem;">{{ $notif->created_at->diffForHumans() }}</span>
                   </div>
