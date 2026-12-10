@@ -70,6 +70,10 @@ return [
         'timeout' => (int) env('WA_GATEWAY_TIMEOUT', 5),
         // ID grup WA Tim Umum (xxx@g.us). Bila diisi, notifikasi SIGAP baru hanya dikirim ke grup ini.
         'sigap_group' => env('WA_SIGAP_GROUP'),
+        // ID grup WA Tim Jarkom. Bila diisi, laporan Perangkat TI & pengajuan Zoom baru hanya dikirim ke grup ini.
+        'jarkom_group' => env('WA_JARKOM_GROUP'),
+        // ID grup WA peninjau Ruang Jambi. Bila diisi, kabar untuk peninjau hanya dikirim ke grup ini.
+        'ruang_jambi_group' => env('WA_RUANG_JAMBI_GROUP'),
     ],
 
 ];

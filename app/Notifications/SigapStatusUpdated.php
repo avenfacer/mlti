@@ -23,7 +23,7 @@ class SigapStatusUpdated extends Notification
     public function toWhatsApp(object $notifiable): string
     {
         $lines = [
-            '📢 *UPDATE PENGADUAN SIGAP*',
+            ($this->complaint->status === 'selesai' ? '✅' : '📢').' *UPDATE PENGADUAN SIGAP*',
             '',
             '*No. Tiket* : *'.$this->complaint->ticket_id.'*',
             '',

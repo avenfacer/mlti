@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\User;
 use App\Models\ZoomRoom;
+use App\Notifications\NewZoomBooking;
+use App\Notifications\ZoomBookingStatusUpdated;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class GeneralServiceController extends Controller
 {
@@ -40,7 +44,15 @@ class GeneralServiceController extends Controller
         $data['live_streaming'] = $request->boolean('live_streaming');
         $data['purpose'] = $data['live_streaming'] ? 'Memerlukan akses live streaming.' : 'Tidak memerlukan akses live streaming.';
 
-        Booking::create($data + ['requested_by' => $request->user()->nip_lama, 'type' => 'zoom']);
+        $booking = Booking::create($data + ['requested_by' => $request->user()->nip_lama, 'type' => 'zoom']);
+
+        // WA ke grup Tim Jarkom bila diatur, selain itu ke tiap petugas jarkom.
+        $waGroup = config('services.whatsapp.jarkom_group');
+        if (filled($waGroup)) {
+            Notification::route('whatsapp', $waGroup)->notify(new NewZoomBooking($booking));
+        } else {
+            Notification::send(User::where('is_jarkom', 1)->get(), new NewZoomBooking($booking));
+        }
 
         return redirect()->route('general.booking.form', $type)->with('success', 'Pengajuan berhasil dikirim.');
     }
@@ -99,18 +111,28 @@ class GeneralServiceController extends Controller
             }
         }
 
+        $previousStatus = $booking->status;
         $booking->update($data);
 
+        if ($previousStatus !== $booking->status) {
+            $booking->requester?->notify(new ZoomBookingStatusUpdated($booking));
+        }
+
         if ($data['status'] === 'disetujui') {
-            Booking::where('type', 'zoom')
+            $overlapping = Booking::with('requester')->where('type', 'zoom')
                 ->where('status', 'menunggu')
                 ->where('id', '!=', $booking->id)
                 ->where('starts_at', '<', $booking->ends_at)
                 ->where('ends_at', '>', $booking->starts_at)
-                ->update([
+                ->get();
+
+            foreach ($overlapping as $rejected) {
+                $rejected->update([
                     'status' => 'ditolak',
                     'admin_notes' => 'Ditolak otomatis karena jadwal beririsan dengan pengajuan Zoom yang telah disetujui.',
                 ]);
+                $rejected->requester?->notify(new ZoomBookingStatusUpdated($rejected));
+            }
         }
 
         return redirect()->route('admin.zoom-reports.show', $booking)->with('success', 'Tindak lanjut pengajuan Zoom berhasil disimpan.');

@@ -227,7 +227,7 @@ class SigapWhatsAppTest extends TestCase
 
         $message = (new SigapStatusUpdated($complaint))->toWhatsApp($this->pegawai);
 
-        $this->assertStringStartsWith("📢 *UPDATE PENGADUAN SIGAP*\n\n*No. Tiket* : *{$complaint->ticket_id}*\n", $message);
+        $this->assertStringStartsWith("✅ *UPDATE PENGADUAN SIGAP*\n\n*No. Tiket* : *{$complaint->ticket_id}*\n", $message);
         $this->assertStringContainsString("*Status* : *Selesai*\n\n*Link Detail* : ", $message);
     }
 }

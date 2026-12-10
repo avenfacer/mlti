@@ -158,9 +158,9 @@ class RoomBookingService
 
             $message = "{$this->summary($booking)} dibatalkan oleh {$actor->name}.".($note ? " Catatan: {$note}" : '');
             if ((int) $actor->nip_lama === (int) $booking->requested_by) {
-                $this->notifyReviewers($booking, $actor, 'Pengajuan Ruang Jambi dibatalkan', $message);
+                $this->notifyReviewers($booking, $actor, 'Pengajuan Ruang Jambi dibatalkan', $message, $note);
             } else {
-                $this->notifyRequester($booking, $actor, 'Pengajuan Ruang Jambi dibatalkan', $message);
+                $this->notifyRequester($booking, $actor, 'Pengajuan Ruang Jambi dibatalkan', $message, $note);
             }
 
             return $booking;
@@ -196,7 +196,7 @@ class RoomBookingService
     {
         $booking->update(['status' => $to, 'admin_notes' => $note]);
         $this->log($booking, $actor, $to, $note);
-        $this->notifyRequester($booking, $actor, $title, $this->summary($booking).'.'.($note ? " Catatan: {$note}" : ''));
+        $this->notifyRequester($booking, $actor, $title, $this->summary($booking).'.'.($note ? " Catatan: {$note}" : ''), $note);
 
         return $booking;
     }
@@ -298,20 +298,27 @@ class RoomBookingService
             .' pada '.$booking->starts_at->translatedFormat('d M Y, H:i').'–'.$booking->ends_at->format('H:i');
     }
 
-    private function notifyReviewers(Booking $booking, User $actor, string $title, string $message): void
+    private function notifyReviewers(Booking $booking, User $actor, string $title, string $message, ?string $note = null): void
     {
+        $notification = new RoomBookingNotification($booking, $title, $message, route('umum.ruang.show', $booking), $note, toReviewers: true);
+
         $reviewers = User::where(fn ($q) => $q->where('is_umum', 1)->orWhere('is_jarkom', 1))
             ->where('nip_lama', '!=', $actor->nip_lama)->get();
         if ($reviewers->isNotEmpty()) {
-            Notification::send($reviewers, new RoomBookingNotification($booking, $title, $message, route('umum.ruang.show', $booking)));
+            Notification::send($reviewers, $notification);
+        }
+
+        $waGroup = config('services.whatsapp.ruang_jambi_group');
+        if (filled($waGroup)) {
+            Notification::route('whatsapp', $waGroup)->notify($notification);
         }
     }
 
-    private function notifyRequester(Booking $booking, User $actor, string $title, string $message): void
+    private function notifyRequester(Booking $booking, User $actor, string $title, string $message, ?string $note = null): void
     {
         $booking->loadMissing('requester');
         if ($booking->requester && (int) $booking->requester->nip_lama !== (int) $actor->nip_lama) {
-            $booking->requester->notify(new RoomBookingNotification($booking, $title, $message, route('ruang.show', $booking)));
+            $booking->requester->notify(new RoomBookingNotification($booking, $title, $message, route('ruang.show', $booking), $note));
         }
     }
 

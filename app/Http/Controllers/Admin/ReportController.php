@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\VendorService;
+use App\Notifications\DeviceReportStatusUpdated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -136,7 +137,12 @@ class ReportController extends Controller
             $data['resolved_at'] = now();
         }
 
+        $previousStatus = $report->status;
         $report->update($data);
+
+        if ($previousStatus !== $report->status && $report->reporter) {
+            $report->reporter->notify(new DeviceReportStatusUpdated($report));
+        }
 
         return redirect()->route('admin.reports.show', $report->ticket_id)->with('success', 'Laporan berhasil diperbarui.');
     }

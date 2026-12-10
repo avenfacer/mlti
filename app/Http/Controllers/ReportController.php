@@ -89,6 +89,11 @@ class ReportController extends Controller
             Notification::send($jarkomUsers, new NewDeviceReport($report));
         }
 
+        $waGroup = config('services.whatsapp.jarkom_group');
+        if (filled($waGroup)) {
+            Notification::route('whatsapp', $waGroup)->notify(new NewDeviceReport($report));
+        }
+
         return redirect()->route('dashboard')->with('success', 'Laporan tiket kendala berhasil dibuat!');
     }
 
