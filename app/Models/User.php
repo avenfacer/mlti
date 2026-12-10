@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\PhoneNumber;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['nip_lama', 'name', 'email', 'nip_baru', 'fungsi', 'jabatan', 'password', 'is_jarkom', 'is_umum', 'id_ruang', 'id_satker'])]
+#[Fillable(['nip_lama', 'name', 'email', 'nip_baru', 'fungsi', 'jabatan', 'password', 'is_jarkom', 'is_umum', 'id_ruang', 'id_satker', 'no_wa'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -18,6 +19,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $primaryKey = 'nip_lama';
+
     public $incrementing = false;
 
     /**
@@ -33,6 +35,14 @@ class User extends Authenticatable
             'is_jarkom' => 'integer',
             'is_umum' => 'integer',
         ];
+    }
+
+    /**
+     * Tujuan kanal notifikasi 'whatsapp' (format 62812...).
+     */
+    public function routeNotificationForWhatsapp(): ?string
+    {
+        return PhoneNumber::normalize($this->no_wa);
     }
 
     public function devices()

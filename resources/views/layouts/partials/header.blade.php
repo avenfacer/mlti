@@ -85,6 +85,12 @@
               <hr class="dropdown-divider my-0">
             </li>
             <li>
+              <a class="dropdown-item d-flex align-items-center py-2" href="{{ route('profile.whatsapp') }}">
+                <i class="bi bi-whatsapp me-2 fs-5"></i>
+                <span>Nomor WhatsApp</span>
+              </a>
+            </li>
+            <li>
               <a class="dropdown-item d-flex align-items-center py-2 text-danger fw-bold" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="bi bi-box-arrow-right me-2 fs-5"></i>
                 <span>Keluar</span>

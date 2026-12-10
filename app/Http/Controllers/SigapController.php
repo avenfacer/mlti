@@ -6,6 +6,7 @@ use App\Models\GeneralComplaint;
 use App\Models\Room;
 use App\Models\User;
 use App\Notifications\NewSigapComplaint;
+use App\Notifications\SigapStatusUpdated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
@@ -48,6 +49,11 @@ class SigapController extends Controller
         $umumUsers = User::where('is_umum', 1)->get();
         if ($umumUsers->isNotEmpty()) {
             Notification::send($umumUsers, new NewSigapComplaint($complaint));
+        }
+
+        $waGroup = config('services.whatsapp.sigap_group');
+        if (filled($waGroup)) {
+            Notification::route('whatsapp', $waGroup)->notify(new NewSigapComplaint($complaint));
         }
 
         return redirect()->route('general.sigap.history.show', $complaint)
@@ -134,7 +140,12 @@ class SigapController extends Controller
             ? ($complaint->resolved_at ?? now())
             : null;
 
+        $previousStatus = $complaint->status;
         $complaint->update($data);
+
+        if ($previousStatus !== $complaint->status && $complaint->reporter) {
+            $complaint->reporter->notify(new SigapStatusUpdated($complaint));
+        }
 
         return redirect()->route('umum.complaints.show', $complaint)
             ->with('success', 'Tindak lanjut pengaduan SIGAP berhasil disimpan.');

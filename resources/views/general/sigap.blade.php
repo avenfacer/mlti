@@ -21,6 +21,13 @@
             </div>
         @endif
 
+        @if (blank(auth()->user()->no_wa))
+            <div class="alert alert-info border-0 shadow-sm small">
+                <i class="bi bi-whatsapp me-1"></i>Isi nomor WhatsApp agar mendapat kabar status pengaduan.
+                <a href="{{ route('profile.whatsapp') }}" class="alert-link">Isi sekarang</a>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('general.sigap.store') }}">
             @csrf
             <div class="row g-4">

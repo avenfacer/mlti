@@ -58,12 +58,22 @@
               </div>
 
               <!-- Email -->
-              <div class="col-md-12">
+              <div class="col-md-6">
                 <label for="email" class="form-label fw-bold text-dark">Alamat Email</label>
                 <input type="email" name="email" id="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" placeholder="Contoh: sutino@example.com">
                 @error('email')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
+              </div>
+
+              <!-- Nomor WhatsApp -->
+              <div class="col-md-6">
+                <label for="no_wa" class="form-label fw-bold text-dark">Nomor WhatsApp</label>
+                <input type="text" name="no_wa" id="no_wa" value="{{ old('no_wa') }}" class="form-control @error('no_wa') is-invalid @enderror" placeholder="Contoh: 081234567890" inputmode="tel">
+                @error('no_wa')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                <div class="form-text">Dipakai untuk notifikasi WhatsApp.</div>
               </div>
 
               <!-- Fungsi / Team -->

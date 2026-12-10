@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\PhoneNumber;
 use App\Models\Room;
 use App\Models\Device;
 use App\Models\Type;
@@ -98,9 +99,14 @@ class DatabaseSeeder extends Seeder
             $cleanName = preg_replace('/[^a-zA-Z0-9]/', '', strtolower(explode(',', $u['nama'])[0]));
             $email = $cleanName . '@example.com';
 
+            // no_wa hanya diisi bila ada di Excel, agar nomor yang diisi pegawai sendiri tidak terhapus saat reseed.
+            $waAttributes = filled($u['no_wa'] ?? null)
+                ? ['no_wa' => PhoneNumber::normalize((string) $u['no_wa'])]
+                : [];
+
             User::updateOrCreate(
                 ['nip_lama' => $nipLama],
-                [
+                $waAttributes + [
                     'name' => $u['nama'],
                     'email' => $email,
                     'nip_baru' => trim((string)$u['nip_baru']),

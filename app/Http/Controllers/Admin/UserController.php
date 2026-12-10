@@ -7,6 +7,8 @@ use App\Models\Room;
 use App\Models\Satker;
 use App\Models\Team;
 use App\Models\User;
+use App\Rules\WhatsAppNumber;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -56,6 +58,7 @@ class UserController extends Controller
             'nip_lama' => 'required|numeric|unique:users,nip_lama',
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
+            'no_wa' => ['nullable', 'string', 'max:20', new WhatsAppNumber],
             'nip_baru' => 'nullable|string|max:50',
             'fungsi' => 'required|exists:teams,id',
             'jabatan' => 'nullable|string|max:255',
@@ -73,6 +76,7 @@ class UserController extends Controller
             'nip_lama' => $request->nip_lama,
             'name' => $request->name,
             'email' => $request->email,
+            'no_wa' => PhoneNumber::normalize($request->no_wa),
             'nip_baru' => $request->nip_baru,
             'fungsi' => $request->fungsi,
             'jabatan' => $request->jabatan,
@@ -106,6 +110,7 @@ class UserController extends Controller
             ],
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
+            'no_wa' => ['nullable', 'string', 'max:20', new WhatsAppNumber],
             'nip_baru' => 'nullable|string|max:50',
             'fungsi' => 'required|exists:teams,id',
             'jabatan' => 'nullable|string|max:255',
@@ -119,6 +124,7 @@ class UserController extends Controller
             'nip_lama' => $request->nip_lama,
             'name' => $request->name,
             'email' => $request->email,
+            'no_wa' => PhoneNumber::normalize($request->no_wa),
             'nip_baru' => $request->nip_baru,
             'fungsi' => $request->fungsi,
             'jabatan' => $request->jabatan,

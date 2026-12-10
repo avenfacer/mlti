@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\QrLoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GeneralServiceController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoomBookingController;
 use App\Http\Controllers\SientaController;
@@ -54,6 +55,9 @@ Route::prefix('mlti')->group(function () {
         Route::get('/reports/history', [ReportController::class, 'history'])->name('reports.history');
         Route::patch('/reports/history/{ticketId}/rating', [ReportController::class, 'rate'])->name('reports.history.rate');
         Route::get('/reports/history/{id}', [ReportController::class, 'showReport'])->name('reports.history.show');
+
+        Route::get('/profil/whatsapp', [ProfileController::class, 'editWhatsapp'])->name('profile.whatsapp');
+        Route::patch('/profil/whatsapp', [ProfileController::class, 'updateWhatsapp'])->name('profile.whatsapp.update');
 
         Route::get('/sigap', [SigapController::class, 'create'])->name('general.sigap');
         Route::post('/sigap', [SigapController::class, 'store'])->name('general.sigap.store');

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\GeneralComplaint;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -15,12 +16,40 @@ class NewSigapComplaint extends Notification
 
     public function via(object $notifiable): array
     {
+        // Dikirim ke grup WA Tim Umum lewat Notification::route('whatsapp', ...).
+        if ($notifiable instanceof AnonymousNotifiable) {
+            return ['whatsapp'];
+        }
+
         $channels = ['database'];
         if (extension_loaded('mbstring')) {
             $channels[] = 'mail';
         }
 
+        // Bila grup WA Tim Umum diatur, WA hanya dikirim ke grup (bukan per petugas).
+        if (blank(config('services.whatsapp.sigap_group'))) {
+            $channels[] = 'whatsapp';
+        }
+
         return $channels;
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        $reporter = $this->complaint->reporter;
+
+        return implode("\n", [
+            '🚨 *PENGADUAN SIGAP BARU*',
+            '',
+            '*No. Tiket* : *'.$this->complaint->ticket_id.'*',
+            '',
+            '*Pelapor* : '.($reporter ? $reporter->name : 'N/A'),
+            '*Lokasi* : '.$this->complaint->locationLabel(),
+            '*Jenis* : '.$this->complaint->category,
+            '*Deskripsi* : '.$this->complaint->description,
+            '',
+            '*Link Detail* : '.route('umum.complaints.show', $this->complaint),
+        ]);
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -29,3 +29,7 @@ habib-note.md
 habib-dokumentasi.md
 PERINTAH-MERGE-MAIN.md
 Pengajuan Ruangan Meeting 2022.xlsx
+/wa-gateway/node_modules
+/wa-gateway/auth
+/wa-gateway/.env
+/wa-gateway/data
